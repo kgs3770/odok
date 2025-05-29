@@ -1,26 +1,29 @@
 {% extends 'base.html' %}
 {% load static %}
 
-{% block head %}
-  <script src="https://cdn.tailwindcss.com"></script>
-{% endblock %}
-
 {% block body %}
-<div class="max-w-xl mx-auto mt-12">
-  <form method="POST" enctype="multipart/form-data"
-        class="bg-white p-6 rounded-lg shadow-md space-y-4">
-    {% csrf_token %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+  <!-- 헤더 -->
+  {% include 'ddokfarm/components/_header.html' %}
 
-    {% include 'components/post/_form_ui.html' %}
+  <!-- 카테고리 선택 -->
+  {% include 'components/post_form/_category_buttons.html' %}
 
-    <div class="pt-4">
-      <button type="submit"
-              class="w-full bg-yellow-500 hover:bg-yellow-600 text-white font-bold py-2 px-4 rounded">
-        작성 완료
-      </button>
-    </div>
-  </form>
+
+  <!-- 작성 폼 -->
+  <div class="flex justify-center">
+    <form method="post" enctype="multipart/form-data" id="create-form"
+          class="w-full max-w-2xl bg-white p-6 rounded-xl shadow-lg">
+      {% csrf_token %}
+      {% include 'components/post_form/_form_base.html' %}
+    </form>
+  </div>
 </div>
 
-{% include 'components/shared/create_form_script.html' %}
+<script>
+  window.ajaxBaseUrl = "{{ ajax_base_url }}";
+  window.selectedMemberIds = {{ selected_member_ids|default:"[]"|safe }};
+</script>
+<script src="{% static 'js/post_form.js' %}"></script>
+
 {% endblock %}
