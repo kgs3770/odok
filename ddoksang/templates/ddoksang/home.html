@@ -131,6 +131,120 @@
     </div>
   </section>
 
+  <!-- 🆕 최신 등록된 생일카페 섹션 -->
+  <section class="py-8 px-4">
+    <div class="text-center mb-8">
+      <h2 class="text-3xl font-bold text-gray-800 mb-2">🆕 최신 등록된 생일카페</h2>
+      <p class="text-gray-600">방금 등록된 따끈따끈한 생일카페들을 확인해보세요!</p>
+    </div>
+
+    {% if latest_cafes %}
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+        {% for cafe in latest_cafes %}
+          <div class="bg-white rounded-2xl shadow-lg hover:shadow-2xl transition-all duration-300 transform hover:-translate-y-2 overflow-hidden group">
+            {% if cafe.get_main_image %}
+              <img src="{{ cafe.get_main_image }}" alt="{{ cafe.cafe_name }}" 
+                   class="w-full h-48 object-cover group-hover:scale-110 transition-transform duration-300">
+            {% else %}
+              <div class="w-full h-48 bg-gradient-to-br from-purple-300 to-pink-300 flex items-center justify-center">
+                <span class="text-white text-4xl">🏪</span>
+              </div>
+            {% endif %}
+
+            <div class="p-6">
+              <div class="flex items-center justify-between mb-2">
+                <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800">
+                  🆕 신규
+                </span>
+                <span class="text-xs text-gray-500">{{ cafe.created_at|date:"m.d" }}</span>
+              </div>
+
+              <h3 class="font-bold text-lg text-gray-800 mb-2 line-clamp-1">{{ cafe.cafe_name }}</h3>
+              <p class="text-pink-600 font-semibold mb-1">{{ cafe.artist.display_name }}{% if cafe.member %} - {{ cafe.member.member_name }}{% endif %}</p>
+              <p class="text-sm text-gray-600 mb-3">📅 {{ cafe.start_date|date:"m.d" }} ~ {{ cafe.end_date|date:"m.d" }}</p>
+              <p class="text-sm text-gray-500 mb-4 line-clamp-2">📍 {{ cafe.address|truncatechars:40 }}</p>
+
+              <div class="flex justify-between items-center">
+                <a href="{% url 'ddoksang:detail' cafe.id %}" 
+                   class="bg-gradient-to-r from-pink-500 to-purple-600 text-white px-4 py-2 rounded-full text-sm font-semibold hover:shadow-lg transition-all duration-200">
+                  자세히 보기
+                </a>
+
+                {% if user.is_authenticated %}
+                  <button data-favorite-btn data-cafe-id="{{ cafe.id }}" 
+                          class="text-2xl hover:scale-125 transition-transform duration-200">
+                    {% if cafe.id in user_favorites %}❤️{% else %}🤍{% endif %}
+                  </button>
+                {% endif %}
+              </div>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="text-center py-12">
+        <div class="text-6xl mb-4">☕</div>
+        <p class="text-gray-500 text-lg">아직 등록된 생일카페가 없어요</p>
+        <a href="{% url 'ddoksang:create' %}" class="inline-block mt-4 bg-pink-500 text-white px-6 py-2 rounded-full hover:bg-pink-600 transition-colors">
+          첫 생일카페 등록하기
+        </a>
+      </div>
+    {% endif %}
+  </section>
+
+  <!-- 💕 내가 찜한 아티스트의 생일카페 (로그인 사용자만) -->
+  {% if user.is_authenticated and my_favorite_cafes %}
+  <section class="py-8 px-4 bg-gradient-to-r from-pink-50 to-purple-50">
+    <div class="text-center mb-8">
+      <h2 class="text-3xl font-bold text-gray-800 mb-2">💕 내가 좋아하는 아티스트들</h2>
+      <p class="text-gray-600">찜한 아티스트/멤버들의 생일카페를 모아봤어요!</p>
+    </div>
+
+    <div class="relative">
+      <div id="favoriteCarousel" class="flex gap-6 overflow-x-auto scrollbar-hide pb-4" style="scroll-snap-type: x mandatory;">
+        {% for cafe in my_favorite_cafes %}
+          <div class="min-w-[300px] bg-white rounded-2xl shadow-lg hover:shadow-xl transition-shadow duration-300 overflow-hidden flex-shrink-0" style="scroll-snap-align: start;">
+            {% if cafe.get_main_image %}
+              <img src="{{ cafe.get_main_image }}" alt="{{ cafe.cafe_name }}" 
+                   class="w-full h-40 object-cover">
+            {% else %}
+              <div class="w-full h-40 bg-gradient-to-br from-purple-300 to-pink-300 flex items-center justify-center">
+                <span class="text-white text-3xl">🏪</span>
+              </div>
+            {% endif %}
+
+            <div class="p-4">
+              <div class="flex items-center justify-between mb-2">
+                <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-pink-100 text-pink-800">
+                  💕 찜한 아티스트
+                </span>
+                {% if cafe.is_active %}
+                  <span class="text-xs bg-green-100 text-green-800 px-2 py-1 rounded-full">운영중</span>
+                {% endif %}
+              </div>
+
+              <h3 class="font-bold text-lg text-gray-800 mb-1 line-clamp-1">{{ cafe.cafe_name }}</h3>
+              <p class="text-pink-600 font-semibold mb-2 text-sm">{{ cafe.artist.display_name }}{% if cafe.member %} - {{ cafe.member.member_name }}{% endif %}</p>
+              <p class="text-xs text-gray-600 mb-2">📅 {{ cafe.start_date|date:"m.d" }} ~ {{ cafe.end_date|date:"m.d" }}</p>
+              <p class="text-xs text-gray-500 mb-3 line-clamp-2">📍 {{ cafe.address|truncatechars:30 }}</p>
+
+              <a href="{% url 'ddoksang:detail' cafe.id %}" 
+                 class="block w-full text-center bg-gradient-to-r from-pink-500 to-purple-600 text-white py-2 rounded-lg text-sm font-semibold hover:shadow-lg transition-all duration-200">
+                자세히 보기
+              </a>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+      
+      <!-- 스크롤 인디케이터 -->
+      <div class="flex justify-center mt-4">
+        <div class="text-sm text-gray-500">← 좌우로 스와이프해보세요 →</div>
+      </div>
+    </div>
+  </section>
+  {% endif %}
+
   <!-- 🎂 이번 주 생일 아티스트 -->
   <section class="py-8 px-4">
     <div class="text-center mb-8">
@@ -171,10 +285,10 @@
     {% endif %}
   </section>
 
-  <!-- 📍 생일 추천합니다 -->
+  <!-- 📍 추천 생일카페 -->
   <section class="py-8 px-4">
     <div class="text-center mb-8">
-      <h2 class="text-3xl font-bold text-gray-800 mb-2">📍 생일 추천합니다</h2>
+      <h2 class="text-3xl font-bold text-gray-800 mb-2">📍 추천 생일카페</h2>
       <p class="text-gray-600">팬들이 직접 추천하는 특별한 생일카페들을 만나보세요</p>
     </div>
 
@@ -182,8 +296,8 @@
       <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
         {% for cafe in featured_cafes %}
           <div class="bg-white rounded-2xl shadow-lg hover:shadow-2xl transition-all duration-300 transform hover:-translate-y-2 overflow-hidden group">
-            {% if cafe.main_image %}
-              <img src="{{ cafe.main_image.url }}" alt="{{ cafe.cafe_name }}" 
+            {% if cafe.get_main_image %}
+              <img src="{{ cafe.get_main_image }}" alt="{{ cafe.cafe_name }}" 
                    class="w-full h-48 object-cover group-hover:scale-110 transition-transform duration-300">
             {% else %}
               <div class="w-full h-48 bg-gradient-to-br from-purple-300 to-pink-300 flex items-center justify-center">
@@ -298,7 +412,46 @@ document.addEventListener('DOMContentLoaded', function() {
     
     // 기타 이벤트 리스너 설정
     setupEventListeners();
+    
+    // 스와이핑 카로셀 초기화
+    initFavoriteCarousel();
 });
+
+// 찜한 아티스트 카로셀 스크롤 개선
+function initFavoriteCarousel() {
+    const carousel = document.getElementById('favoriteCarousel');
+    if (!carousel) return;
+    
+    // 터치/마우스 드래그 스크롤 개선
+    let isDown = false;
+    let startX;
+    let scrollLeft;
+
+    carousel.addEventListener('mousedown', (e) => {
+        isDown = true;
+        startX = e.pageX - carousel.offsetLeft;
+        scrollLeft = carousel.scrollLeft;
+        carousel.style.cursor = 'grabbing';
+    });
+
+    carousel.addEventListener('mouseleave', () => {
+        isDown = false;
+        carousel.style.cursor = 'grab';
+    });
+
+    carousel.addEventListener('mouseup', () => {
+        isDown = false;
+        carousel.style.cursor = 'grab';
+    });
+
+    carousel.addEventListener('mousemove', (e) => {
+        if (!isDown) return;
+        e.preventDefault();
+        const x = e.pageX - carousel.offsetLeft;
+        const walk = (x - startX) * 2;
+        carousel.scrollLeft = scrollLeft - walk;
+    });
+}
 
 // 위치 권한 요청 모달 표시
 function showLocationModal() {
@@ -516,10 +669,10 @@ function showNearbyCafes(userLat, userLng) {
 function calculateDistance(lat1, lon1, lat2, lon2) {
     const R = 6371; // 지구 반지름 (km)
     const dLat = (lat2 - lat1) * Math.PI / 180;
-    const dLon = (lon2 - lon1) * Math.PI / 180;
+    const dLng = (lon2 - lon1) * Math.PI / 180;
     const a = Math.sin(dLat/2) * Math.sin(dLat/2) +
             Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
-            Math.sin(dLon/2) * Math.sin(dLon/2);
+            Math.sin(dLng/2) * Math.sin(dLng/2);
     const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
     return R * c;
 }
@@ -677,7 +830,7 @@ function setupEventListeners() {
         if (e.target.matches('[data-favorite-btn]')) {
             const cafeId = e.target.dataset.cafeId;
             
-            fetch(`/ddoksang/favorite/${cafeId}/toggle/`, {
+            fetch(`/ddoksang/toggle_favorite/${cafeId}/`, {
                 method: 'POST',
                 headers: {
                     'X-CSRFToken': '{{ csrf_token }}',
@@ -698,6 +851,40 @@ window.moveToLocation = moveToLocation;
 window.closeCafeModal = closeCafeModal;
 window.searchArtist = searchArtist;
 </script>
+
+<!-- CSS 추가 -->
+<style>
+.line-clamp-1 {
+  display: -webkit-box;
+  -webkit-line-clamp: 1;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.line-clamp-2 {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.scrollbar-hide {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
+}
+
+#favoriteCarousel {
+  cursor: grab;
+}
+
+#favoriteCarousel:active {
+  cursor: grabbing;
+}
+</style>
 
 <!-- JavaScript 모듈 로드 -->
 {% include "ddoksang/components/_javascript_modules.html" %}
