@@ -1,0 +1,215 @@
+{% extends "base.html" %}
+{% load static %}
+{% load filters %}
+
+{% block title %}등록 완료 - 덕생{% endblock %}
+
+{% block body %}
+<div class="min-h-screen bg-white py-8 px-4">
+  <div class="max-w-screen-md mx-auto">
+    
+    <!--  상단 성공 메시지 -->
+    <div class="text-center mb-10">
+      <div class="w-16 h-16 bg-green-500 rounded-full flex items-center justify-center mx-auto mb-4 shadow">
+        <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7" />
+        </svg>
+      </div>
+      <h1 class="text-2xl font-bold text-gray-800 mb-2">생일카페 등록 완료</h1>
+      <p class="text-sm text-gray-600">성공적으로 등록되었습니다!</p>
+    </div>
+
+    <!--  승인 대기 안내 -->
+    <div class="bg-yellow-50 border-l-4 border-yellow-400 rounded-lg p-4 mb-6">
+      <div class="flex items-start space-x-3">
+        <div class="w-10 h-10 bg-yellow-500 rounded-full flex items-center justify-center">
+          <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+        </div>
+        <div>
+          <h3 class="text-base font-bold text-gray-800">관리자 승인 대기 중</h3>
+          <p class="text-sm text-gray-700">
+            보통 <span class="font-semibold text-yellow-700">1-2일 내 승인</span>되며, 승인되면 바로 공개됩니다.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!--  요약 카드 -->
+    <div class="bg-white rounded-xl shadow border border-gray-200 overflow-hidden mb-6">
+      <div class="p-6 space-y-6">
+        
+        <!--  카페명, 아티스트명 -->
+        <div class="text-center">
+          <div class="inline-block px-3 py-1 text-xs font-medium bg-gray-100 text-gray-700 rounded-full border border-gray-300 mb-3">
+            {% if cafe.cafe_type == 'bday' %}🎂 생일 카페
+            {% elif cafe.cafe_type == 'debut' %}✨ 데뷔 카페
+            {% elif cafe.cafe_type == 'comeback' %}🎵 컴백 카페
+            {% elif cafe.cafe_type == 'concert' %}🎤 콘서트 카페
+            {% else %}🎁 이벤트 카페{% endif %}
+          </div>
+          <h2 class="text-xl font-bold text-gray-900 mb-2">{{ cafe.cafe_name }}</h2>
+          <div class="flex justify-center items-center space-x-2 text-sm text-gray-700">
+            <span class="bg-gray-100 px-3 py-1 rounded-md border">{{ cafe.artist.display_name }}</span>
+            {% if cafe.member %}
+            <span>•</span>
+            <span class="bg-gray-100 px-3 py-1 rounded-md border">{{ cafe.member.member_name }}</span>
+            {% endif %}
+          </div>
+        </div>
+
+        <!-- 🗓 기간 / 위치 -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="bg-gray-50 border rounded-lg p-4">
+            <p class="text-sm text-gray-500 font-semibold mb-1">운영 기간</p>
+            <p class="text-sm text-gray-700 font-medium">{{ cafe.start_date|date:"Y년 m월 d일" }} ~ {{ cafe.end_date|date:"Y년 m월 d일" }}</p>
+          </div>
+          <div class="bg-gray-50 border rounded-lg p-4">
+            <p class="text-sm text-gray-500 font-semibold mb-1">카페 위치</p>
+            <p class="text-sm text-gray-800">{{ cafe.place_name }}</p>
+            <p class="text-sm text-gray-700">{{ cafe.address }}</p>
+            {% if cafe.road_address %}
+            <p class="text-xs text-gray-500">(도로명) {{ cafe.road_address }}</p>
+            {% endif %}
+          </div>
+        </div>
+
+        <!-- 일반 특전 -->
+        {% if cafe.perks %}
+        <div class="mb-2">
+        <p class="text-xs font-semibold text-gray-600 mb-1">🎨 일반 특전</p>
+        <div class="flex flex-wrap gap-2">
+            {% for perk in cafe.perks|split:"," %}
+            <span class="text-xs px-2 py-1 rounded-full border bg-blue-100 text-blue-800 border-blue-200">
+            #{{ perk|strip }}
+            </span>
+            {% endfor %}
+        </div>
+        </div>
+        {% endif %}
+
+        <!-- 선착순 특전 -->
+        {% if cafe.perks_priority %}
+        <div class="mb-2">
+        <p class="text-xs font-semibold text-gray-600 mb-1">🏃 선착순 특전</p>
+        <div class="flex flex-wrap gap-2">
+            {% for perk in cafe.perks_priority|split:"," %}
+            <span class="text-xs px-2 py-1 rounded-full border bg-orange-100 text-orange-800 border-orange-200">
+            #{{ perk|strip }}
+            </span>
+            {% endfor %}
+        </div>
+        </div>
+        {% endif %}
+
+        <!-- 기타 특전 -->
+        {% if cafe.perks_extra %}
+        <div class="mb-2">
+        <p class="text-xs font-semibold text-gray-600 mb-1">✨ 기타 특전</p>
+        <div class="flex flex-wrap gap-2">
+            {% for perk in cafe.perks_extra|split:"," %}
+            <span class="text-xs px-2 py-1 rounded-full border bg-purple-100 text-purple-800 border-purple-200">
+            #{{ perk|strip }}
+            </span>
+            {% endfor %}
+        </div>
+        </div>
+        {% endif %}
+
+
+        <!-- 📝 설명 -->
+        {% if cafe.event_description %}
+        <div class="border rounded-lg bg-gray-50 p-4">
+          <p class="text-sm font-bold text-gray-800 mb-2">📝 이벤트 설명</p>
+          <p class="text-sm text-gray-700 whitespace-pre-line">{{ cafe.event_description }}</p>
+        </div>
+        {% endif %}
+      </div>
+
+      <!-- 🖼 이미지 -->
+      {% if cafe.images.all %}
+      <div class="p-6 border-t bg-gray-50">
+        <h4 class="text-sm font-bold text-gray-800 mb-4">첨부된 이미지</h4>
+        {% if cafe.images.count == 1 %}
+        <div class="flex justify-center">
+          {% for image in cafe.images.all %}
+          <div class="max-w-xs w-full aspect-[3/4] overflow-hidden rounded-xl border shadow bg-white relative">
+            <img src="{{ image.image.url }}" alt="대표 이미지" class="w-full h-full object-cover cursor-pointer" />
+            <span class="absolute top-2 left-2 bg-gray-700 text-white text-xs px-2 py-0.5 rounded-full">대표</span>
+          </div>
+          {% endfor %}
+        </div>
+        {% else %}
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-4">
+          {% for image in cafe.images.all %}
+          <div class="aspect-[3/4] rounded-lg overflow-hidden border shadow bg-white relative">
+            <img src="{{ image.image.url }}" alt="카페 이미지" class="w-full h-full object-cover cursor-pointer" />
+            {% if forloop.first %}
+            <span class="absolute top-2 left-2 bg-gray-700 text-white text-xs px-2 py-0.5 rounded-full">대표</span>
+            {% endif %}
+          </div>
+          {% endfor %}
+        </div>
+        {% endif %}
+      </div>
+      {% endif %}
+    </div>
+
+    <!--  버튼 -->
+    <div class="flex flex-col sm:flex-row justify-center items-center gap-3 mb-8">
+      <a href="{% url 'ddoksang:user_preview' cafe.id %}" class="btn-primary w-full sm:w-auto">내 카페 미리보기</a>
+      <a href="{% url 'ddoksang:my_cafes' %}" class="btn-primary w-full sm:w-auto">내 등록 현황 보기</a>
+      <a href="{% url 'ddoksang:create' %}" class="btn-primary w-full sm:w-auto">다른 생일카페 등록하기</a>
+    </div>
+
+    <!--  홈으로 안내 -->
+    <div class="text-center text-sm text-gray-600 mb-10">
+      문의사항은 <span class="font-semibold text-gray-800">관리자</span>에게 연락해주세요. <br />
+      <a href="{% url 'ddoksang:home' %}" class="underline font-medium hover:text-gray-800">홈으로 돌아가기</a>
+    </div>
+
+  </div>
+</div>
+
+<!--  이미지 모달 -->
+<div id="imageModal" class="fixed inset-0 bg-black bg-opacity-75 z-50 hidden flex items-center justify-center p-4">
+  <div class="max-w-5xl max-h-full relative">
+    <img id="modalImage" src="" alt="확대 이미지" class="max-w-full max-h-full object-contain rounded-lg">
+    <button onclick="closeImageModal()" class="absolute -top-4 -right-4 w-12 h-12 bg-white text-gray-800 rounded-full text-2xl hover:bg-gray-100 shadow-lg font-bold">
+      ×
+    </button>
+  </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  const modal = document.getElementById('imageModal');
+  const modalImage = document.getElementById('modalImage');
+  const images = document.querySelectorAll('.cursor-pointer');
+  images.forEach(img => {
+    img.addEventListener('click', () => {
+      modalImage.src = img.src;
+      modal.classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+    });
+  });
+  modal.addEventListener('click', e => {
+    if (e.target === modal) closeImageModal();
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') closeImageModal();
+  });
+});
+function closeImageModal() {
+  document.getElementById('imageModal').classList.add('hidden');
+  document.body.style.overflow = 'auto';
+}
+</script>
+
+<style>
+.btn-primary {
+  @apply flex items-center justify-center px-5 py-2 border-2 border-gray-700 text-gray-700 font-semibold rounded-xl transition-all shadow hover:bg-gray-700 hover:text-white;
+}
+</style>
+{% endblock %}
