@@ -23,30 +23,22 @@
         <div class="space-y-3">
           <div class="flex justify-between items-center">
             <span class="text-gray-600 font-medium">은행</span>
-            <span class="font-semibold text-gray-800">{{ user_profile.bank_name }}</span>
+            <span class="font-semibold text-gray-800">{{ bank_profile.bank_name }}</span>
           </div>
           <div class="flex justify-between items-center">
             <span class="text-gray-600 font-medium">계좌번호</span>
             <span class="font-mono font-semibold text-gray-800">
-              {% if user_profile.account_number %}
-                {% if user_profile.account_number|length > 4 %}
-                  ****{{ user_profile.account_number|slice:"-4:" }}
-                {% else %}
-                  ****
-                {% endif %}
-              {% endif %}
+              {{ bank_profile.get_masked_account_number }}
             </span>
           </div>
           <div class="flex justify-between items-center">
             <span class="text-gray-600 font-medium">예금주</span>
-            <span class="font-semibold text-gray-800">{{ user_profile.account_holder }}</span>
+            <span class="font-semibold text-gray-800">{{ bank_profile.account_holder }}</span>
           </div>
           <div class="flex justify-between items-center">
             <span class="text-gray-600 font-medium">등록일</span>
             <span class="font-semibold text-gray-800">
-              {% if user_profile.account_registered_at %}
-                {{ user_profile.account_registered_at|date:"Y년 m월 d일" }}
-              {% endif %}
+              {{ bank_profile.created_at|date:"Y년 m월 d일" }}
             </span>
           </div>
         </div>
@@ -109,7 +101,7 @@
           계좌정보를 삭제한 후 다시 거래를 원하신다면<br>
           언제든지 새로운 계좌를 등록할 수 있습니다.
         </p>
-        <a href="{% url 'accounts:account_verification' user_profile.username %}" 
+        <a href="{% url 'accounts:account_registration' user_profile.username %}" 
            class="inline-flex items-center px-6 py-3 bg-blue-500 hover:bg-blue-600 text-white font-semibold rounded-xl transition-colors mt-4">
           <span class="mr-2">💳</span> 새 계좌 등록하기
         </a>
