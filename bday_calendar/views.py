@@ -9,11 +9,12 @@ from artist.templatetags.member_images import member_image
 import logging
 from collections import defaultdict
 
-from django.db import transaction # 트랜잭션 처리를 위해 import
-from accounts.models import DdokPoint, DdokPointLog # accounts 앱에서 포인트 모델들을 가져옵니다.
-from artist.models import Member # artist 앱에서 Member 모델을 가져옵니다.
-from django.contrib.auth.decorators import login_required  # 로그인 데코레이터 import
-from django.views.decorators.http import require_POST  # POST 요청만 허용하는 데코레이터 import
+from django.db import transaction
+from accounts.models import DdokPoint, DdokPointLog
+from artist.models import Member
+from django.contrib.auth.decorators import login_required
+from django.views.decorators.http import require_POST
+from django.views.decorators.csrf import csrf_exempt
 
 logger = logging.getLogger(__name__)
 
@@ -45,6 +46,62 @@ def birthday_events_api(request):
 
     except Exception as e:
         logger.error(f"birthday_events_api 오류: {e}", exc_info=True)
+        return JsonResponse([], safe=False)
+
+def today_birthdays_api(request):
+    """오늘 생일인 멤버들을 반환하는 API"""
+    try:
+        today = date.today()
+        today_str = f"{today.month:02d}-{today.day:02d}"
+        
+        # 오늘 생일인 멤버들 조회
+        birthday_members = Member.objects.select_related().prefetch_related(
+            'artist_name'
+        ).filter(
+            member_bday=today_str
+        ).exclude(
+            member_bday__isnull=True
+        ).exclude(
+            member_bday__exact=''
+        )
+        
+        members_data = []
+        processed_combinations = set()
+        
+        for member in birthday_members:
+            artist_names = list(member.artist_name.all())
+            if not artist_names:
+                continue
+                
+            first_artist_display = artist_names[0].display_name.strip()
+            combo_key = (member.member_name.strip(), first_artist_display)
+            
+            # 중복 체크
+            if combo_key in processed_combinations:
+                continue
+                
+            # 아티스트 정보 생성
+            artist_display = ', '.join(a.display_name for a in artist_names)
+            
+            # 이미지 URL 처리
+            image_url = _get_member_image_url(member.member_name, first_artist_display)
+            
+            members_data.append({
+                'id': member.id,
+                'member_name': member.member_name,
+                'artist_display_name': first_artist_display,
+                'artist_full_name': artist_display,
+                'image_url': image_url,
+                'birth_month': today.month,
+                'birth_day': today.day,
+            })
+            
+            processed_combinations.add(combo_key)
+        
+        return JsonResponse(members_data, safe=False, json_dumps_params={'ensure_ascii': False})
+        
+    except Exception as e:
+        logger.error(f"today_birthdays_api 오류: {e}", exc_info=True)
         return JsonResponse([], safe=False)
 
 def _generate_grouped_birthday_events():
@@ -130,6 +187,7 @@ def _process_member_for_grouping(member, current_year, processed_combinations):
         'artist_display_name': first_artist_display,
         'artist_full_name': artist_display,
         'image_url': image_url,
+        'member_id': member.id,  # member ID 추가
     }
 
 def _create_individual_event(member_data):
@@ -143,6 +201,7 @@ def _create_individual_event(member_data):
         "start": member_data['date_key'],
         "allDay": True,
         "extendedProps": {
+            "member_id": member_data['member_id'],  # member ID 추가
             "member_name": member_data['member_name'],
             "artist_display_name": member_data['artist_display_name'],
             "artist_full_name": member_data['artist_full_name'],
@@ -194,11 +253,10 @@ def _get_birthday_color(birthday, today):
         return "#f97316"  # 이번 주 생일 - 주황색
     return "#3b82f6"      # 기본 - 파란색
 
-
-# --- '덕' 포인트 저장을 위한 API 뷰 함수 ---
+# --- '똑' 포인트 저장을 위한 API 뷰 함수 ---
 @login_required
 @require_POST
-def save_ddok_point(request): # deok -> ddok
+def save_ddok_point(request):
     """생일시 맞추기 게임에서 획득한 '똑' 포인트를 저장하고 로그를 남깁니다."""
     try:
         data = json.loads(request.body)
@@ -227,10 +285,10 @@ def save_ddok_point(request): # deok -> ddok
                 related_member=related_member
             )
 
-        logger.info(f"사용자 {request.user.username}님이 멤버 {related_member.member_name}의 생일 축하로 {points}똑을 획득했습니다.") # 덕 -> 똑
+        logger.info(f"사용자 {request.user.username}님이 멤버 {related_member.member_name}의 생일 축하로 {points}똑을 획득했습니다.")
         return JsonResponse({
             'status': 'success', 
-            'message': f'{points}똑이 성공적으로 쌓였어요!', # 덕 -> 똑
+            'message': f'{points}똑이 성공적으로 쌓였어요!',
             'total_points': user_ddok_point.total_points
         })
 

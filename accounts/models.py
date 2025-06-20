@@ -39,36 +39,36 @@ class User(AbstractUser):
     suspension_end = models.DateTimeField(blank=True, null=True, verbose_name="제재 종료일")
     suspension_reason = models.TextField(blank=True, null=True, verbose_name="제재 사유")
 
-   # 편의 메서드들
+    # 편의 메서드들
     def get_fandom_profile(self):
-       try:
-           return self.fandom_profile
-       except FandomProfile.DoesNotExist:
-           return None
+        try:
+            return self.fandom_profile
+        except FandomProfile.DoesNotExist:
+            return None
    
     def get_or_create_fandom_profile(self):
-       profile, created = FandomProfile.objects.get_or_create(user=self)
-       return profile
+        profile, created = FandomProfile.objects.get_or_create(user=self)
+        return profile
    
     def get_bank_profile(self):
-       try:
-           return self.bank_profile
-       except BankProfile.DoesNotExist:
-           return None
+        try:
+            return self.bank_profile
+        except BankProfile.DoesNotExist:
+            return None
    
     def get_or_create_bank_profile(self):
-       profile, created = BankProfile.objects.get_or_create(user=self)
-       return profile
+        profile, created = BankProfile.objects.get_or_create(user=self)
+        return profile
        
     def get_address_profile(self):
-       try:
-           return self.address_profile
-       except AddressProfile.DoesNotExist:
-           return None
+        try:
+            return self.address_profile
+        except AddressProfile.DoesNotExist:
+            return None
    
     def get_or_create_address_profile(self):
-       profile, created = AddressProfile.objects.get_or_create(user=self)
-       return profile
+        profile, created = AddressProfile.objects.get_or_create(user=self)
+        return profile
 
     @property
     def display_name(self):
@@ -158,12 +158,12 @@ class User(AbstractUser):
         self.suspension_end = None
         self.suspension_reason = None
         self.save(update_fields=['suspension_start', 'suspension_end', 'suspension_reason'])
-    
 
-    def get_or_create_ddok_point(self): # deok -> ddok
-    """사용자의 DdokPoint 인스턴스를 가져오거나 생성합니다."""
-    ddok_point, created = DdokPoint.objects.get_or_create(user=self) # DeokPoint -> DdokPoint
-    return ddok_point
+    def get_or_create_ddok_point(self):
+        """사용자의 DdokPoint 인스턴스를 가져오거나 생성합니다."""
+        ddok_point, created = DdokPoint.objects.get_or_create(user=self)
+        return ddok_point
+
 
 class FandomProfile(models.Model):
     user = models.OneToOneField(User, on_delete=models.CASCADE, related_name='fandom_profile')
@@ -365,8 +365,6 @@ class MannerReview(models.Model):
 def default_profile_image():
     return 'profile/default.png'
 
-# profile_image = models.ImageField(upload_to='profile/', blank=True, null=True, default=default_profile_image)
-
 
 class PostReport(models.Model):
     """게시글 신고 모델 (덕담, 덕팜 공통)"""
@@ -501,8 +499,8 @@ class PostReport(models.Model):
             except:
                 return '#'
         return '#'
-    
-    
+
+
 class DdokPoint(models.Model):
     """
     사용자의 '똑' 포인트 총합을 관리하는 모델입니다.
@@ -510,12 +508,12 @@ class DdokPoint(models.Model):
     user = models.OneToOneField(
         settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE,
-        related_name='ddok_point', # deok -> ddok
+        related_name='ddok_point',
         verbose_name='사용자'
     )
     total_points = models.PositiveIntegerField(
         default=0,
-        verbose_name='총 보유 똑' # 덕 -> 똑
+        verbose_name='총 보유 똑'
     )
     updated_at = models.DateTimeField(
         auto_now=True,
@@ -523,11 +521,12 @@ class DdokPoint(models.Model):
     )
 
     def __str__(self):
-        return f"{self.user.username}의 똑: {self.total_points:,}똑" # 덕 -> 똑
+        return f"{self.user.username}의 똑: {self.total_points:,}똑"
 
     class Meta:
-        verbose_name = '똑 포인트' # 덕 -> 똑
+        verbose_name = '똑 포인트'
         verbose_name_plural = '똑 포인트 목록'
+
 
 class DdokPointLog(models.Model):
     """
@@ -541,13 +540,13 @@ class DdokPointLog(models.Model):
     ]
 
     point_owner = models.ForeignKey(
-        DdokPoint, # DeokPoint -> DdokPoint
+        DdokPoint,
         on_delete=models.CASCADE,
         related_name='logs',
         verbose_name='포인트 소유자'
     )
     points_change = models.IntegerField(
-        verbose_name='변동된 똑' # 덕 -> 똑
+        verbose_name='변동된 똑'
     )
     reason = models.CharField(
         max_length=50,
@@ -567,10 +566,9 @@ class DdokPointLog(models.Model):
 
     def __str__(self):
         change_type = "적립" if self.points_change > 0 else "사용"
-        return f"[{self.get_reason_display()}] {self.point_owner.user.username}에게 {self.points_change:,}똑 {change_type}" # 덕 -> 똑
+        return f"[{self.get_reason_display()}] {self.point_owner.user.username}에게 {self.points_change:,}똑 {change_type}"
 
     class Meta:
-        verbose_name = '똑 포인트 로그' # 덕 -> 똑
+        verbose_name = '똑 포인트 로그'
         verbose_name_plural = '똑 포인트 로그 목록'
         ordering = ['-created_at']
-
