@@ -651,11 +651,3 @@
 - **추상 모델**: 공통 기능 추상화로 코드 재사용성 향상
 - **설정 중앙화**: settings를 통한 페이지 크기, 반경 등 설정 관리
 
-
----
-## 연락처
-```
-프로젝트 링크: https://github.com/3gongju/oddoke
-이슈 리포트: GitHub Issues
-공식 트위터: @oddoke_official
-```
